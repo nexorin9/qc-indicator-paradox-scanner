@@ -1,0 +1,131 @@
+#compdef qc-paradox-scanner
+# zsh completion for qc-paradox-scanner
+
+_qc_paradox_scanner_completer() {
+    local -a commands opts analyze_opts batch_opts compare_opts serve_opts kb_opts
+
+    commands=(
+        'analyze:分析单个数据文件'
+        'batch:批量处理多个文件'
+        'compare:对比两个时期的数据'
+        'serve:启动API服务'
+        'kb:知识库管理'
+    )
+
+    analyze_opts=(
+        '-i[输入文件路径]: :_files'
+        '--input[输入文件路径]: :_files'
+        '--interactive[交互式输入]'
+        '-o[输出目录]: :(output)'
+        '--output[输出目录]: :(output)'
+        '-f[输出格式]: :(markdown html both)'
+        '--format[输出格式]: :(markdown html both)'
+        '--kb[知识库路径]: :_files'
+        '--config[配置文件路径]: :_files'
+        '--use-llm[启用LLM分析]'
+        '--api-key[API密钥]'
+        '--skip-validation[跳过验证]'
+        '--skip-value-range-check[跳过值范围检查]'
+        '-q[静默模式]'
+        '--quiet[静默模式]'
+        '-v[详细输出]'
+        '--verbose[详细输出]'
+        '--incremental[增量分析]'
+        '--clear-cache[清除缓存]'
+        '--auto-learn[自动学习]'
+        '--suggest-kb[知识库建议]'
+        '--hospital-name[医院名称]'
+        '--analysis-period[分析期间]'
+        '--workers[并行工作数]'
+        '--profile[性能分析]'
+        '--notify[发送通知]'
+        '--notify-webhook[Webhook URL]'
+        '--notify-recipients[收件人]'
+        '--notify-type[通知类型]'
+    )
+
+    batch_opts=(
+        '-i[输入文件]: :_files'
+        '--input[输入文件]: :_files'
+        '-o[输出目录]: :(output)'
+        '--output[输出目录]: :(output)'
+        '-f[输出格式]: :(markdown html both)'
+        '--format[输出格式]: :(markdown html both)'
+        '--kb[知识库路径]: :_files'
+        '--config[配置文件路径]: :_files'
+        '--use-llm[启用LLM分析]'
+        '--api-key[API密钥]'
+        '--skip-validation[跳过验证]'
+        '--skip-value-range-check[跳过值范围检查]'
+        '-q[静默模式]'
+        '--quiet[静默模式]'
+        '-v[详细输出]'
+        '--verbose[详细输出]'
+    )
+
+    compare_opts=(
+        '-i[输入文件]: :_files'
+        '--input[输入文件]: :_files'
+        '-o[输出目录]: :(output)'
+        '--output[输出目录]: :(output)'
+        '-f[输出格式]: :(markdown html both)'
+        '--format[输出格式]: :(markdown html both)'
+        '--kb[知识库路径]: :_files'
+        '--config[配置文件路径]: :_files'
+        '--compare-file2[对比文件2]: :_files'
+        '-q[静默模式]'
+        '--quiet[静默模式]'
+        '-v[详细输出]'
+        '--verbose[详细输出]'
+    )
+
+    serve_opts=(
+        '--host[主机地址]'
+        '--port[端口号]'
+        '--workers[工作进程数]'
+        '--reload[开发模式]'
+        '--notify[发送通知]'
+        '--notify-webhook[Webhook URL]'
+        '--notify-recipients[收件人]'
+        '--notify-type[通知类型]'
+    )
+
+    kb_opts=(
+        'validate:验证知识库'
+        'export:导出知识库'
+        'import:导入知识库'
+        'edit:编辑知识库'
+        'suggest:知识库建议'
+    )
+
+    _arguments -C \
+        '1: :_describe "command" commands' \
+        '*:: :-> args'
+
+    case $state in
+        args)
+            case $words[1] in
+                analyze)
+                    _arguments -s $analyze_opts
+                    ;;
+                batch)
+                    _arguments -s $batch_opts
+                    ;;
+                compare)
+                    _arguments -s $compare_opts
+                    ;;
+                serve)
+                    _arguments -s $serve_opts
+                    ;;
+                kb)
+                    _arguments -s '1: :(validate export import edit suggest)' '*::args:->kb_args'
+                    if [[ "$words[2]" == @(export|import) ]]; then
+                        _arguments -s '(-o --output)'{-o,--output}'[输出路径]: :_files'
+                    fi
+                    ;;
+            esac
+            ;;
+    esac
+}
+
+_qc_paradox_scanner_completer "$@"

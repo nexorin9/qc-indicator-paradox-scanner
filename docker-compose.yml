@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  qc-scanner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qc-paradox-scanner
+    image: qc-paradox-scanner:latest
+    volumes:
+      # 挂载数据目录（包含示例数据）
+      - ./data:/app/data:ro
+      # 挂载配置目录
+      - ./config:/app/config:ro
+      # 挂载输出目录（需要写入权限）
+      - ./output:/app/output
+      # 挂载日志目录
+      - ./logs:/app/logs
+      # 环境变量文件
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - QC_SCANNER_CONFIG=/app/config/default_config.yaml
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    command: serve
+
+  # API 服务专用配置（开发/生产环境）
+  qc-scanner-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: qc-paradox-scanner-api
+    image: qc-paradox-scanner:latest
+    volumes:
+      - ./data:/app/data:ro
+      - ./config:/app/config:ro
+      - ./output:/app/output
+      - ./logs:/app/logs
+      - ./.env:/app/.env:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - QC_SCANNER_CONFIG=/app/config/default_config.yaml
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+    command: serve --host 0.0.0.0 --port 8000
+
+networks:
+  default:
+    name: qc-scanner-network

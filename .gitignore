@@ -1,0 +1,53 @@
+# Environment
+.env
+venv/
+.venv/
+env/
+.env.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.nox/
+
+# Linting / Type checking
+.mypy_cache/
+.ruff_cache/
+.ruff_cache/
+.pylint_cache/
+logs/
+*.log
+
+# Project specific
+data/*.csv
+data/*.xlsx
+data/*.xls
+data/.cache/
+!data/.gitkeep
+!data/sample_indicators.csv
+!data/sample_indicators_large.csv
+tests/test_output/
+
+# Score / Round metadata
+score.json
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

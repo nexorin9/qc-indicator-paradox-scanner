@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ metadata.get('title', '质控指标悖论分析报告') }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a87 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header .meta { opacity: 0.9; font-size: 14px; }
+        .header .meta div { margin-top: 5px; }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .card h2 {
+            color: #1e3a5f;
+            border-bottom: 2px solid #2d5a87;
+            padding-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .stat-value { font-size: 32px; font-weight: bold; }
+        .stat-label { font-size: 14px; color: #666; margin-top: 5px; }
+        .stat-critical { background: #fef2f2; }
+        .stat-critical .stat-value { color: #dc2626; }
+        .stat-high { background: #fff7ed; }
+        .stat-high .stat-value { color: #ea580c; }
+        .stat-medium { background: #fefce8; }
+        .stat-medium .stat-value { color: #ca8a04; }
+        .stat-low { background: #f0fdf4; }
+        .stat-low .stat-value { color: #16a34a; }
+        .stat-info { background: #f9fafb; }
+        .stat-info .stat-value { color: #6b7280; }
+        .type-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .type-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 15px;
+            background: #f9fafb;
+            border-radius: 5px;
+        }
+        .type-name { color: #666; }
+        .type-count { font-weight: bold; color: #1e3a5f; }
+        .paradox-list { list-style: none; }
+        .paradox-item {
+            border-left: 4px solid;
+            padding: 15px 20px;
+            margin-bottom: 15px;
+            background: #fafafa;
+            border-radius: 0 8px 8px 0;
+        }
+        .paradox-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .paradox-title { font-size: 18px; font-weight: 600; }
+        .severity-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .paradox-meta {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        .paradox-meta strong { color: #333; }
+        .paradox-desc {
+            background: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            border: 1px solid #eee;
+        }
+        .values-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .values-table th, .values-table td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        .values-table th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #333;
+        }
+        .values-table tr:last-child td { border-bottom: none; }
+        .trend-indicator { font-size: 12px; padding: 2px 6px; border-radius: 3px; }
+        .trend-up { background: #fef2f2; color: #dc2626; }
+        .trend-down { background: #f0fdf4; color: #16a34a; }
+        .no-paradox {
+            text-align: center;
+            padding: 40px;
+            color: #16a34a;
+            font-size: 18px;
+        }
+        .no-paradox::before {
+            content: "✓ ";
+            font-size: 24px;
+        }
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 12px;
+            padding: 20px;
+        }
+        .involved-indicators {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f9fafb;
+            border-radius: 8px;
+        }
+        .involved-indicators h4 { color: #1e3a5f; margin-bottom: 10px; }
+        .indicator-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .indicator-tag {
+            padding: 4px 10px;
+            background: #e5e7eb;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #374151;
+        }
+        .section-divider {
+            height: 1px;
+            background: #e5e7eb;
+            margin: 20px 0;
+        }
+        @media (max-width: 768px) {
+            .header h1 { font-size: 22px; }
+            .stats-grid { grid-template-columns: repeat(3, 1fr); }
+            .paradox-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 报告头部 -->
+        <div class="header">
+            <h1>{{ metadata.get('title', '质控指标悖论分析报告') }}</h1>
+            <div class="meta">
+                <div><strong>医院名称:</strong> {{ metadata.get('hospital_name', '未知') }}</div>
+                <div><strong>分析期间:</strong> {{ metadata.get('analysis_period', '未知') }}</div>
+                <div><strong>数据来源:</strong> {{ metadata.get('data_source', '未知') }}</div>
+                <div><strong>生成时间:</strong> {{ generated_at }}</div>
+            </div>
+        </div>
+
+        <!-- 执行摘要 -->
+        <div class="card">
+            <h2>执行摘要</h2>
+            <p style="margin-bottom: 15px; font-size: 16px;">
+                本报告共检测到 <strong style="color: #1e3a5f;">{{ stats.total_count }}</strong> 个悖论，
+                涉及 <strong style="color: #1e3a5f;">{{ stats.involved_indicators|length }}</strong> 个指标。
+            </p>
+
+            <div class="stats-grid">
+                <div class="stat-item stat-critical">
+                    <div class="stat-value">{{ stats.by_severity.critical }}</div>
+                    <div class="stat-label">严重</div>
+                </div>
+                <div class="stat-item stat-high">
+                    <div class="stat-value">{{ stats.by_severity.high }}</div>
+                    <div class="stat-label">高</div>
+                </div>
+                <div class="stat-item stat-medium">
+                    <div class="stat-value">{{ stats.by_severity.medium }}</div>
+                    <div class="stat-label">中</div>
+                </div>
+                <div class="stat-item stat-low">
+                    <div class="stat-value">{{ stats.by_severity.low }}</div>
+                    <div class="stat-label">低</div>
+                </div>
+                <div class="stat-item stat-info">
+                    <div class="stat-value">{{ stats.by_severity.info }}</div>
+                    <div class="stat-label">信息</div>
+                </div>
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h4 style="color: #1e3a5f; margin-bottom: 10px;">悖论类型分布</h4>
+            <div class="type-grid">
+                {% for rel_type, count in stats.by_type.items() %}
+                <div class="type-item">
+                    <span class="type-name">
+                        {% if rel_type == 'impossible' %}不可能组合
+                        {% elif rel_type == 'suspicious' %}可疑组合
+                        {% elif rel_type == 'positive' %}正相关异常
+                        {% elif rel_type == 'negative' %}负相关异常
+                        {% else %}{{ rel_type }}{% endif %}
+                    </span>
+                    <span class="type-count">{{ count }} 个</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if stats.involved_indicators %}
+            <div class="involved-indicators">
+                <h4>涉及的指标</h4>
+                <div class="indicator-tags">
+                    {% for indicator in stats.involved_indicators %}
+                    <span class="indicator-tag">{{ indicator }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- 悖论详情 -->
+        <div class="card">
+            <h2>悖论详情</h2>
+            {% if not paradoxes %}
+                <div class="no-paradox">未检测到悖论</div>
+            {% else %}
+                <ul class="paradox-list">
+                {% for p in paradoxes %}
+                    <li class="paradox-item" style="border-left-color: {{ p._severity_color }};">
+                        <div class="paradox-header">
+                            <span class="paradox-title">
+                                {{ p.indicator_pair[0] }} ↔ {{ p.indicator_pair[1] }}
+                            </span>
+                            <span class="severity-badge" style="background: {{ p._severity_color }};">
+                                {{ p._severity_label }} ({{ p.severity }}分)
+                            </span>
+                        </div>
+                        <div class="paradox-meta">
+                            <strong>悖论类型:</strong> {{ p.relation_type }} |
+                            <strong>可疑周期:</strong> {{ p.periods|join(', ') if p.periods else '无' }}
+                            {% if p.all_periods %}
+                            (共 {{ p.all_periods|length }} 个周期)
+                            {% endif %}
+                        </div>
+                        {% if p.description %}
+                        <div class="paradox-desc">
+                            <strong>说明:</strong> {{ p.description }}
+                        </div>
+                        {% endif %}
+
+                        {% if p._formatted_values %}
+                        <table class="values-table">
+                            <thead>
+                                <tr>
+                                    <th>指标</th>
+                                    <th>平均值</th>
+                                    <th>周期数</th>
+                                    <th>各周期值</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                            {% for v in p._formatted_values %}
+                                <tr>
+                                    <td><strong>{{ v.indicator }}</strong></td>
+                                    <td>{{ v.average }}</td>
+                                    <td>{{ v.count }}</td>
+                                    <td>{{ v.val_list|join(', ') }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                        {% endif %}
+                    </li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+        </div>
+
+        <!-- 可视化图表 -->
+        {% if chart_paths %}
+        <div class="card">
+            <h2>可视化分析</h2>
+
+            {% if chart_paths.heatmap %}
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #1e3a5f; margin-bottom: 15px;">悖论热力图</h3>
+                <img src="{{ chart_paths.heatmap }}" alt="悖论热力图" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            </div>
+            {% endif %}
+
+            {% if chart_paths.distribution %}
+            <div style="margin-bottom: 30px;">
+                <h3 style="color: #1e3a5f; margin-bottom: 15px;">风险等级分布</h3>
+                <img src="{{ chart_paths.distribution }}" alt="风险等级分布" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            </div>
+            {% endif %}
+
+            {% if chart_paths.trends %}
+            <div>
+                <h3 style="color: #1e3a5f; margin-bottom: 15px;">指标趋势对比</h3>
+                <img src="{{ chart_paths.trends }}" alt="指标趋势对比" style="max-width: 100%; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- 整改建议 -->
+        <div class="card">
+            <h2>整改建议</h2>
+            <ol style="padding-left: 20px; line-height: 2;">
+                <li>针对检测到的悖论，建议相关部门进行自查</li>
+                <li>重点关注严重程度为「严重」和「高」的悖论</li>
+                <li>如对数据有疑问，请核实数据来源和统计口径</li>
+                <li>建议在飞行检查前完成整改</li>
+                <li>如需进一步分析，可联系信息技术部门进行数据钻取</li>
+            </ol>
+        </div>
+
+        <!-- 页脚 -->
+        <div class="footer">
+            <p>本报告由 <strong>质控指标悖论扫描器</strong> 自动生成</p>
+            <p>如有问题，请联系系统管理员</p>
+        </div>
+    </div>
+</body>
+</html>

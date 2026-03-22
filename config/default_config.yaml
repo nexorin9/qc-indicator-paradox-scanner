@@ -1,0 +1,155 @@
+# 质控指标悖论扫描器 - 默认配置
+# 此文件为项目的默认配置，用户可通过 --config 参数指定自定义配置文件
+
+# 知识库配置
+knowledge_base:
+  # 知识库文件路径（支持绝对路径和相对路径）
+  path: "config/knowledge_base.json"
+  # 是否自动验证知识库完整性
+  auto_validate: true
+  # 未知指标处理策略: "warn" | "skip" | "error"
+  unknown_indicator_strategy: "warn"
+
+# LLM 配置
+llm:
+  # 默认 provider: "openai" | "anthropic" | "local"
+  provider: "openai"
+  # OpenAI 配置
+  openai:
+    model: "gpt-4o"
+    temperature: 0.7
+    max_tokens: 2000
+    api_base: ""  # 可选：自定义 API 端点
+  # Anthropic 配置
+  anthropic:
+    model: "claude-3-5-sonnet"
+    temperature: 0.7
+    max_tokens: 2000
+  # 本地模型配置（如 Ollama）
+  local:
+    model: "llama3"
+    api_base: "http://localhost:11434/v1"
+    api_key: ""  # 本地模型通常不需要 API key
+
+# 悖论检测配置
+detection:
+  # 不可能组合检测
+  impossible:
+    # 严重程度阈值
+    severity_threshold: 80
+    # 启用状态
+    enabled: true
+  # 可疑组合检测
+  suspicious:
+    severity_threshold: 60
+    enabled: true
+  # 趋势矛盾检测
+  trend:
+    # 滑动窗口大小（月度数据默认为3）
+    window_size: 3
+    # 相关系数阈值（皮尔逊）
+    correlation_threshold: 0.7
+    enabled: true
+  # 悖论评分计算
+  scoring:
+    # 权重配置
+    weights:
+      impossible: 1.0
+      suspicious: 0.7
+      trend: 0.5
+
+# 报告配置
+report:
+  # 报告样式主题: "default" | "clinical" | "compact"
+  theme: "default"
+  # 默认输出格式: "markdown" | "html" | "both"
+  default_format: "markdown"
+  # Markdown 配置
+  markdown:
+    include_summary: true
+    include_details: true
+    include_recommendations: true
+  # HTML 配置
+  html:
+    include_charts: true
+    include_css: true
+    responsive: true
+  # 统计摘要
+  summary:
+    show_severity_distribution: true
+    show_indicator_network: false
+
+# 数据验证配置
+validation:
+  # 是否启用数据验证
+  enabled: true
+  # 值范围检查
+  value_range:
+    enabled: true
+    # 允许的离群值比例
+    outlier_tolerance: 0.05
+  # 缺失值处理策略: "skip" | "interpolate" | "error"
+  missing_value_strategy: "skip"
+
+# API 服务配置（用于 API Server 模式）
+api:
+  host: "0.0.0.0"
+  port: 8000
+  debug: false
+  # CORS 配置
+  cors:
+    enabled: true
+    allowed_origins: ["*"]
+
+# 通知配置
+notifications:
+  # 是否启用通知
+  enabled: false
+  # 通知渠道配置
+  channels:
+    # Slack 配置
+    slack:
+      webhook_url: ""
+      enabled: false
+    # 钉钉配置
+    dingtalk:
+      webhook_url: ""
+      enabled: false
+    # 邮件配置
+    email:
+      smtp_host: ""
+      smtp_port: 587
+      smtp_user: ""
+      smtp_password: ""
+      from_addr: ""
+      to_addrs: []
+      enabled: false
+
+# 缓存配置
+cache:
+  # 是否启用缓存
+  enabled: true
+  # 缓存目录
+  cache_dir: "data/.cache"
+  # 缓存有效期（天）
+  ttl_days: 7
+
+# 日志配置
+logging:
+  # 日志级别: "DEBUG" | "INFO" | "WARNING" | "ERROR"
+  level: "INFO"
+  # 日志格式
+  format: "%(asctime)s - %(levelname)s - %(message)s"
+  # 日志输出: "console" | "file" | "both"
+  output: "console"
+  # 日志文件路径（当 output 包含 file 时）
+  file_path: "logs/scanner.log"
+
+# 性能配置
+performance:
+  # 并行处理工作进程数（0 = 自动，1 = 禁用并行）
+  workers: 0
+  # 是否启用性能分析
+  profiling: false
+  # 大数据集会自动启用优化的阈值（行数）
+  large_data_threshold: 10000

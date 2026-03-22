@@ -1,0 +1,146 @@
+{
+  "version": "1.0",
+  "description": "医院质控指标关系知识库",
+  "indicator_relations": [
+    {
+      "source_indicator": "抗菌药物使用率",
+      "target_indicator": "院内感染率",
+      "relation_type": "impossible",
+      "description": "抗菌药物使用率极低（如<20%）同时院内感染率也极低（如<1%），在逻辑上几乎不可能——抗菌药物的合理使用是控制感染的重要手段，过度控制抗菌药反而可能导致感染率上升",
+      "confidence": 0.95
+    },
+    {
+      "source_indicator": "床位使用率",
+      "target_indicator": "出院率",
+      "relation_type": "suspicious",
+      "description": "床位使用率和出院率同时超过95%且持续3个月以上，提示可能存在分解住院、缩短住院日等行为",
+      "confidence": 0.85
+    },
+    {
+      "source_indicator": "平均住院日",
+      "target_indicator": "再入院率（30天）",
+      "relation_type": "positive",
+      "description": "平均住院日缩短时，再入院率通常会上升（患者未完全康复即出院）",
+      "confidence": 0.90
+    },
+    {
+      "source_indicator": "手术并发症率",
+      "target_indicator": "非计划再手术率",
+      "relation_type": "positive",
+      "description": "手术并发症率升高时，非计划再手术率通常也会升高",
+      "confidence": 0.88
+    },
+    {
+      "source_indicator": "病历返修率",
+      "target_indicator": "病历归档率",
+      "relation_type": "positive",
+      "description": "病历返修率高通常意味着病历质量问题多，可能影响归档及时性",
+      "confidence": 0.80
+    },
+    {
+      "source_indicator": "处方合格率",
+      "target_indicator": "抗菌药物使用率",
+      "relation_type": "positive",
+      "description": "处方合格率提升时，抗菌药物使用合理性通常也会改善",
+      "confidence": 0.82
+    },
+    {
+      "source_indicator": "ICU床位使用率",
+      "target_indicator": "院内感染率",
+      "relation_type": "positive",
+      "description": "ICU床位使用率过高（>85%）时，院内感染风险显著增加",
+      "confidence": 0.92
+    },
+    {
+      "source_indicator": "急诊抢救成功率",
+      "target_indicator": "住院死亡率",
+      "relation_type": "negative",
+      "description": "急诊抢救成功率极高但住院死亡率高，提示可能存在收治危重患者不规范的问题",
+      "confidence": 0.78
+    },
+    {
+      "source_indicator": "床位使用率",
+      "target_indicator": "患者满意度",
+      "relation_type": "negative",
+      "description": "床位使用率过高（>95%）通常导致患者满意度下降（排队时间长、服务质量下降）",
+      "confidence": 0.85
+    },
+    {
+      "source_indicator": "平均住院日",
+      "target_indicator": "床位周转次数",
+      "relation_type": "negative",
+      "description": "平均住院日越短，床位周转次数越高",
+      "confidence": 0.93
+    },
+    {
+      "source_indicator": "手术前平均住院日",
+      "target_indicator": "平均住院日",
+      "relation_type": "positive",
+      "description": "手术前平均住院日延长通常会导致整体平均住院日延长",
+      "confidence": 0.87
+    },
+    {
+      "source_indicator": "药占比",
+      "target_indicator": "抗菌药物使用强度",
+      "relation_type": "positive",
+      "description": "药占比过高时，抗菌药物使用强度通常也较高",
+      "confidence": 0.76
+    },
+    {
+      "source_indicator": "检验阳性率",
+      "target_indicator": "影像诊断符合率",
+      "relation_type": "positive",
+      "description": "检验阳性率与影像诊断符合率应保持一致，不一致可能提示诊断流程问题",
+      "confidence": 0.72
+    },
+    {
+      "source_indicator": "院内压疮发生率",
+      "target_indicator": "床位使用率",
+      "relation_type": "suspicious",
+      "description": "床位使用率极高但压疮发生率为零，在长期住院患者中不符合医学规律",
+      "confidence": 0.88
+    },
+    {
+      "source_indicator": "输液反应发生率",
+      "target_indicator": "静脉穿刺成功率",
+      "relation_type": "negative",
+      "description": "静脉穿刺成功率高通常输液反应发生率低（操作规范）",
+      "confidence": 0.75
+    },
+    {
+      "source_indicator": "住院超30天患者占比",
+      "target_indicator": "平均住院日",
+      "relation_type": "positive",
+      "description": "住院超30天患者占比高会显著拉高平均住院日",
+      "confidence": 0.91
+    },
+    {
+      "source_indicator": "科室间转科率",
+      "target_indicator": "平均住院日",
+      "relation_type": "positive",
+      "description": "频繁转科通常导致平均住院日延长和医疗质量下降",
+      "confidence": 0.83
+    },
+    {
+      "source_indicator": "危重患者收治率",
+      "target_indicator": "住院死亡率",
+      "relation_type": "positive",
+      "description": "收治危重患者比例高的科室，住院死亡率自然较高",
+      "confidence": 0.89
+    },
+    {
+      "source_indicator": "医疗器械不良事件报告率",
+      "target_indicator": "医疗纠纷发生率",
+      "relation_type": "positive",
+      "description": "医疗器械不良事件报告率极低但医疗纠纷发生率高，提示可能存在瞒报漏报",
+      "confidence": 0.86
+    },
+    {
+      "source_indicator": "病历甲级率",
+      "target_indicator": "医疗事故发生率",
+      "relation_type": "negative",
+      "description": "病历甲级率高通常医疗事故发生率较低（病历质量反映医疗质量）",
+      "confidence": 0.81
+    }
+  ]
+}
